@@ -12,4 +12,6 @@ How the shared devcontainer and Claude Code setup work, for every ShinyVox repo.
 
 ## Claude setup
 
-`CLAUDE_CONFIG_DIR=.claude-config` relocates Claude Code's user scope into this repo, so it applies to every ShinyVox repo opened in the container. Committed: `settings.json`, `CLAUDE.md`, `skills/` (not `skills/synced/`), `agents/`, `projects/*/memory/`. Everything else there (credentials, sessions, caches) is gitignored. Install plugins at user scope. Component-specific config goes in that repo's `.claude/`.
+- **Shared settings** are in `.claude/settings.json` (committed). They apply wherever Claude Code runs in this repo, the host included: the `.env` deny and the shared plugins. Each repo has its own `.claude/settings.json`.
+- **Personal settings** go in `.claude/settings.local.json` (gitignored) or your own `~/.claude`.
+- **In the devcontainer,** Claude Code's config (login, sessions, memory) lives in the `claude-config` volume, so it survives rebuilds. On first create, `.devcontainer/claude-settings.json` is copied in. It allows tools without asking, in the container only.

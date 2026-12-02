@@ -6,8 +6,9 @@ services:
     image: mcr.microsoft.com/devcontainers/python:3.12
     command: sleep infinity
     volumes:
-      # Claude keys its per-project memory on this path (.claude-config/projects/-workspaces-shinyvox).
       - ..:/workspaces/shinyvox:cached
+      # Claude Code's config (login, sessions, memory), kept across rebuilds. CLAUDE_CONFIG_DIR points here.
+      - claude-config:/home/vscode/.claude
     env_file:
       # Workspace-level dev secrets (e.g. GH_TOKEN for the issue tracker). Gitignored.
       - path: ../.env
@@ -17,3 +18,6 @@ services:
       # Services inside must listen on 0.0.0.0.
       - "8000:8000"   # backend
       - "8081:8081"   # mobile JS bundler (Expo/Metro)
+
+volumes:
+  claude-config:

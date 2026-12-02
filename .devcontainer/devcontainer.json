@@ -47,8 +47,8 @@
     }
   },
   "remoteEnv": {
-    "CLAUDE_CONFIG_DIR": "${containerWorkspaceFolder}/.claude-config"
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
   },
-  "postCreateCommand": "pip install --upgrade pip",
+  "postCreateCommand": ".devcontainer/post-create.sh",
   "remoteUser": "vscode"
 }

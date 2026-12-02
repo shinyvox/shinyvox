@@ -1,21 +1,8 @@
-# Relocated Claude Code config dir (CLAUDE_CONFIG_DIR set in .devcontainer/devcontainer.json).
-# Version-control personal config only: settings.json, CLAUDE.md, skills, agents, auto-memory. NEVER commit OAuth/credential or session state.
-/.claude-config/*
-!/.claude-config/settings.json
-!/.claude-config/CLAUDE.md
-# Personal skills & agents (apply to every project). skills/synced is claude.ai account sync - not ours.
-!/.claude-config/skills/
-/.claude-config/skills/synced/
-!/.claude-config/agents/
-!/.claude-config/projects/
-/.claude-config/projects/*
-!/.claude-config/projects/*/
-/.claude-config/projects/*/*
-!/.claude-config/projects/*/memory/
 .DS_Store
-/.claude/worktrees/
-/.claude/settings.local.json
 
+# Claude Code: personal settings and its own worktrees. Shared settings (.claude/settings.json) are committed.
+/.claude/settings.local.json
+/.claude/worktrees/
 
 # Dev secrets
 .env
