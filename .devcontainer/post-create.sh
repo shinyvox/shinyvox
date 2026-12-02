@@ -13,3 +13,6 @@ sudo chown vscode:vscode "$CLAUDE_CONFIG_DIR"
 if [ ! -f "$CLAUDE_CONFIG_DIR/settings.json" ]; then
   cp .devcontainer/claude-settings.json "$CLAUDE_CONFIG_DIR/settings.json"
 fi
+
+# The repos are mounted from the host, so their owner differs from this user. Trust them.
+git config --global --add safe.directory '*'

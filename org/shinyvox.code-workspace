@@ -1,0 +1,10 @@
+{
+  // Template. scripts/setup-org.sh copies it to the org folder (the hub's parent) once;
+  // after that the copy is yours: add worktree folders as you need them.
+  // Paths are relative to the org folder.
+  "folders": [
+    { "name": "shinyvox (hub)", "path": "shinyvox" },
+    { "name": "infra", "path": "infra" }
+  ],
+  "settings": {}
+}

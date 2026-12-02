@@ -6,7 +6,9 @@ services:
     image: mcr.microsoft.com/devcontainers/python:3.12
     command: sleep infinity
     volumes:
-      - ..:/workspaces/shinyvox:cached
+      # The org folder (the hub's parent): the hub and every repo and worktree beside it.
+      # Worktrees use relative paths, so they still work at this mount point.
+      - ../..:/workspaces:cached
       # Claude Code's config (login, sessions, memory), kept across rebuilds. CLAUDE_CONFIG_DIR points here.
       - claude-config:/home/vscode/.claude
     env_file:
