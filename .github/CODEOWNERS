@@ -1,0 +1,5 @@
+# Who must approve changes, to be enforced by rulesets on main (aspirational: no branch protection yet).
+# GitHub reads this file from the base branch, so a pull request can't loosen its own review.
+# operators = humans only, never agent accounts. See "Pull requests" in docs/agentic-enablement.md.
+
+*                                   @shinyvox/operators
