@@ -1,0 +1,3 @@
+# The repos that sit beside the hub in the org folder: folder name, then clone URL.
+# Read by setup-org.sh and doctor.sh. Keep in step with docs/repos.md.
+infra git@github.com:shinyvox/infra.git

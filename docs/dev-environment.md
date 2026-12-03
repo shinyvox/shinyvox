@@ -18,27 +18,31 @@ The environment has three parts:
 ~/Repos/shinyvox/                    org folder (not a repo)
     shinyvox/                        hub: main checkout, on main
     infra/                           component: main checkout, on main
-    shinyvox-worktree_branch/        worktree: hub, branch worktree_branch
-    infra-worktree_branch/           worktree: infra, branch worktree_branch
+    shinyvox-{branch}/               worktree: hub, on your branch
+    infra-{branch}/                  worktree: infra, on your branch
     shinyvox.code-workspace          VS Code workspace: the main checkouts
-    worktree_branch.code-workspace   VS Code workspace: the worktrees for worktree_branch
+    {branch}.code-workspace          VS Code workspace: the worktrees for your branch
 ~/Repos/shinyvox-secrets/            secrets repo: outside, never mounted
 
 devcontainer:  ~/Repos/shinyvox/  →  /workspaces/
 ```
 
+A name in braces, such as `{branch}`, is a placeholder for your own value.
+
 ## The org folder
 
 - Each repo is cloned into the org folder, in a folder named after the repo. `docs/repos.md` lists them.
 - Main checkouts stay on `main`. Nobody works in them: they are the base for worktrees.
-- `scripts/setup-org.sh` (in the hub) sets the folder up. It clones missing repos, turns on relative worktree paths, and copies the workspace template from the hub's `org/` folder. It never overwrites your copy, and is safe to run again.
-- VS Code workspaces live in the org folder, one per view. `shinyvox.code-workspace` opens the main checkouts. Each branch in progress has its own, `<branch>.code-workspace`, which opens that branch's worktrees and the main checkouts of the other repos (the hub included). A branch's workspace is created with its worktrees and deleted with them. Workspace files are not in any repo.
+- `scripts/setup-org.sh` (in the hub) sets the org folder up: it clones the repos and prepares the folder for worktrees, VS Code and the devcontainer. It is safe to run again.
+- `scripts/doctor.sh` checks that the machine and the org folder are set up. It changes nothing.
+- VS Code workspaces live in the org folder, one per view. `shinyvox.code-workspace` opens the main checkouts. Each branch in progress has its own, `{branch}.code-workspace`, which opens that branch's worktrees, and always the hub, because the hub holds the context: the hub's worktree if the branch changes the hub, or else its main checkout. A branch's workspace is created with its worktrees and deleted with them. Workspace files are not in any repo.
 
 ## Worktrees
 
-- Make a worktree only in the repos the work changes, beside the main checkouts, named `<repo>-<branch>` (e.g. `infra-worktree_branch`). Use the same branch name in each.
+- Make a worktree only in the repos the work changes, beside the main checkouts, named `{repo}-{branch}` (e.g. `infra-fix-typo`). Use the same branch name in each.
 - A branch can be checked out in one folder only.
 - Worktrees use relative paths. Every git that opens these repos must be 2.48 or later.
+- A new branch starts from your local `main`. `scripts/worktree.sh` never changes `main`: if a main checkout is behind `origin/main`, not on `main`, or has uncommitted changes, it warns and asks before it continues.
 - Create worktrees with `scripts/worktree.sh`, not Claude Code (`claude --worktree`, the desktop app). Claude Code puts them inside the repo, under `.claude/worktrees/`, where editors show every file twice.
 - To work with an agent session, open the session's folder.
 

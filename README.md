@@ -7,6 +7,15 @@ ShinyVox is a voice-practice app with improv roots. It starts with two modes:
 
 ## Getting started
 
+**New here? Follow [Getting started](docs/getting-started.md).** It takes you step by step from nothing to a pull request:
+
+1. Install the tools.
+2. Clone this repo and run `scripts/setup-org.sh`.
+3. Open the code in the devcontainer and log in to Claude Code.
+4. For each change: create a worktree, work in it, open a pull request.
+
+The rest of this section is for finding your way around.
+
 ### Repos
 
 [Repository index](docs/repos.md). This repo is the hub. It contains high-level and cross-cutting concerns. It hosts the issue-tracker, and shared Claude Code setup. Component repos sit beside it, in the same org folder.
