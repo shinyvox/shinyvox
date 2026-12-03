@@ -3,7 +3,7 @@
 # (e.g. db:5432). No docker-in-docker, no host Docker socket.
 services:
   workspace:
-    image: mcr.microsoft.com/devcontainers/python:3.12
+    image: mcr.microsoft.com/devcontainers/base:ubuntu-24.04
     command: sleep infinity
     volumes:
       # The org folder (the hub's parent): the hub and every repo and worktree beside it.
