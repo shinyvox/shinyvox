@@ -5,8 +5,5 @@
       "Read(**/.env)",
       "Edit(**/.env)"
     ]
-  },
-  "enabledPlugins": {
-    "mattpocock-skills@claude-plugins-official": true
   }
 }
