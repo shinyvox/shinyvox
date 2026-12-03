@@ -1,6 +1,7 @@
 {
   // Template. scripts/setup-org.sh copies it to the org folder (the hub's parent) once;
-  // after that the copy is yours: add worktree folders as you need them.
+  // after that the copy is yours. It opens the main checkouts. Each branch in progress
+  // gets its own <branch>.code-workspace (see docs/dev-environment.md).
   // Paths are relative to the org folder.
   "folders": [
     { "name": "shinyvox (hub)", "path": "shinyvox" },
