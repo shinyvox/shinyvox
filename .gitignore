@@ -1,0 +1,8 @@
+.DS_Store
+
+# Claude Code: personal settings and its own worktrees. Shared settings (.claude/settings.json) are committed.
+/.claude/settings.local.json
+/.claude/worktrees/
+
+# Dev secrets
+.env

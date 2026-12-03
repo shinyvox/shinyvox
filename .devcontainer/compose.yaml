@@ -1,0 +1,25 @@
+# Compose-based devcontainer. Dependencies (database etc.) are added as SIBLING
+# services here: unprivileged, reachable from the workspace by service name
+# (e.g. db:5432). No docker-in-docker, no host Docker socket.
+services:
+  workspace:
+    image: mcr.microsoft.com/devcontainers/base:ubuntu-24.04
+    command: sleep infinity
+    volumes:
+      # The org folder (the hub's parent): the hub and every repo and worktree beside it.
+      # Worktrees use relative paths, so they still work at this mount point.
+      - ../..:/workspaces:cached
+      # Claude Code's config (login, sessions, memory), kept across rebuilds. CLAUDE_CONFIG_DIR points here.
+      - claude-config:/home/vscode/.claude
+    env_file:
+      # Workspace-level dev secrets (e.g. GH_TOKEN for the issue tracker). Gitignored.
+      - path: ../.env
+        required: false
+    ports:
+      # Published on the Mac's interfaces so simulators and real phones can reach them.
+      # Services inside must listen on 0.0.0.0.
+      - "8000:8000"   # backend
+      - "8081:8081"   # mobile JS bundler (Expo/Metro)
+
+volumes:
+  claude-config:
