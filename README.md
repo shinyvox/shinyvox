@@ -9,7 +9,7 @@ ShinyVox is a voice-practice app with improv roots. It starts with two modes:
 
 ### Repos
 
-[Repository index](docs/repos.md). This repo is the hub. It contains high-level and cross-cutting concerns. It hosts the issue-tracker, and shared Claude Code setup. Component repos are submodules.
+[Repository index](docs/repos.md). This repo is the hub. It contains high-level and cross-cutting concerns. It hosts the issue-tracker, and shared Claude Code setup. Component repos sit beside it, in the same org folder.
 
 ### Documentation
 

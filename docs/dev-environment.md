@@ -1,17 +1,69 @@
 ---
 group: How we work
-summary: "The shared devcontainer and Claude Code setup."
+summary: "The org folder, worktrees, the devcontainer and Claude Code setup."
 ---
-# Devcontainer environment
+# Dev environment
 
-How the shared devcontainer and Claude Code setup work, for every ShinyVox repo.
+Where ShinyVox code lives on your machine, where work runs, and how Claude Code is set up. It applies to every ShinyVox repo. To set up a machine and work on a branch, see [getting-started.md](getting-started.md).
 
-- Compose-based devcontainer (`.devcontainer/compose.yaml`). Dependencies are sibling services. No docker-in-docker, no host Docker socket.
-- Apps run in the workspace container and listen on `0.0.0.0`. Simulators, emulators and Chrome run on the host.
-- The devcontainer holds no infrastructure credentials. Privileged work runs in CI, or on the host as break-glass.
+## Overview
 
-## Claude setup
+The environment has three parts:
 
-- **Shared settings** are in `.claude/settings.json` (committed). They apply wherever Claude Code runs in this repo, the host included: the `.env` deny and the shared plugins. Each repo has its own `.claude/settings.json`.
+1. **The org folder** holds the code: every repo, side by side, and a folder for each branch in progress.
+2. **The devcontainer** runs the work. It mounts the org folder, so it sees all ShinyVox code and nothing else on your machine.
+3. **Claude Code** works in a branch folder, on the host or in the devcontainer, with shared settings from the repo.
+
+```
+~/Repos/shinyvox/                    org folder (not a repo)
+    shinyvox/                        hub: main checkout, on main
+    infra/                           component: main checkout, on main
+    shinyvox-worktree_branch/        worktree: hub, branch worktree_branch
+    infra-worktree_branch/           worktree: infra, branch worktree_branch
+    shinyvox.code-workspace          VS Code workspace: the main checkouts
+    worktree_branch.code-workspace   VS Code workspace: the worktrees for worktree_branch
+~/Repos/shinyvox-secrets/            secrets repo: outside, never mounted
+
+devcontainer:  ~/Repos/shinyvox/  →  /workspaces/
+```
+
+## The org folder
+
+- Each repo is cloned into the org folder, in a folder named after the repo. `docs/repos.md` lists them.
+- Main checkouts stay on `main`. Nobody works in them: they are the base for worktrees.
+- `scripts/setup-org.sh` (in the hub) sets the folder up. It clones missing repos, turns on relative worktree paths, and copies the workspace template from the hub's `org/` folder. It never overwrites your copy, and is safe to run again.
+- VS Code workspaces live in the org folder, one per view. `shinyvox.code-workspace` opens the main checkouts. Each branch in progress has its own, `<branch>.code-workspace`, which opens that branch's worktrees and the main checkouts of the other repos (the hub included). A branch's workspace is created with its worktrees and deleted with them. Workspace files are not in any repo.
+
+## Worktrees
+
+- Make a worktree only in the repos the work changes, beside the main checkouts, named `<repo>-<branch>` (e.g. `infra-worktree_branch`). Use the same branch name in each.
+- A branch can be checked out in one folder only.
+- Worktrees use relative paths. Every git that opens these repos must be 2.48 or later.
+- Create worktrees with `scripts/worktree.sh`, not Claude Code (`claude --worktree`, the desktop app). Claude Code puts them inside the repo, under `.claude/worktrees/`, where editors show every file twice.
+- To work with an agent session, open the session's folder.
+
+## The devcontainer
+
+- Compose-based (`.devcontainer/compose.yaml`). Dependencies such as databases are sibling services. No docker-in-docker and no host Docker socket.
+- It mounts the org folder at `/workspaces`. The hub is at `/workspaces/shinyvox`, with the other repos and worktrees beside it.
+- The base image is Ubuntu 24.04. Relative worktrees need git 2.48 or later, which Debian doesn't ship; on Ubuntu the git feature installs a prebuilt release from the git-core PPA instead of building it from source.
+- Apps run in the container and listen on `0.0.0.0`. Simulators, emulators and Chrome run on the host.
+
+## Claude Code
+
+- **Shared settings** are in each repo's `.claude/settings.json` (committed). They apply wherever Claude Code runs, the host included: the `.env` deny and the shared plugins.
 - **Personal settings** go in `.claude/settings.local.json` (gitignored) or your own `~/.claude`.
-- **In the devcontainer,** Claude Code's config (login, sessions, memory) lives in the `claude-config` volume, so it survives rebuilds. On first create, `.devcontainer/claude-settings.json` is copied in. It allows tools without asking, in the container only.
+- **In the devcontainer,** Claude Code's config (login, sessions, memory) is in the `claude-config` volume, so it survives rebuilds. On first create, `.devcontainer/claude-settings.json` is copied in. It allows tools without asking, in the container only.
+
+## Why it is set up this way
+
+- **No submodules.** The hub lists the repos in `docs/repos.md` instead (the "home repo" pattern). Submodules cost us:
+
+  - a hub commit for every component change;
+  - empty or separately cloned components in each worktree;
+  - Claude Code worktree bugs.
+
+  **Devcontainers and Docker Sandboxes.** Both mount one host folder. Mounting the whole org folder keeps git working in every repo and worktree. (aspirational) Not yet tested in a Docker Sandbox.
+- **Agents see only the org folder.** The secrets repo stays outside it.
+- **Relative worktree paths,** so worktrees work wherever the org folder is mounted.
+- **No infrastructure credentials in the devcontainer.** Privileged work runs in CI, or on the host as break-glass.

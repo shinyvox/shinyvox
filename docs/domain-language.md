@@ -36,9 +36,14 @@ The container where agents (and operators) do day-to-day work. It holds no infra
 _Avoid_: Container, sandbox, workspace
 
 **Hub**:
-The `shinyvox/shinyvox` repo: shared Claude setup, issue tracker, and component repos as submodules.
+The `shinyvox/shinyvox` repo: shared Claude setup, issue tracker, and pointers to the component repos, which sit beside it in the org folder.
 _Avoid_: Scaffold, monorepo, main repo
 _More in_: [README.md](../README.md)
+
+**Org folder**:
+The folder that holds the hub, every other ShinyVox repo and their worktrees, side by side (e.g. `~/Repos/shinyvox/`). It is not a repo. It is what a devcontainer or sandbox mounts.
+_Avoid_: Workspace, root, monorepo
+_More in_: [dev-environment.md: The org folder](dev-environment.md#the-org-folder)
 
 **Break-glass**:
 An operator running privileged work from the host (e.g. `scripts/tf.sh`) because CI can't. Rare by design.

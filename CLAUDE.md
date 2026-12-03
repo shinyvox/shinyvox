@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Hub for ShinyVox, a voice-practice app: cross-cutting docs, the issue tracker, shared Claude Code setup, component repos as submodules.
+Hub for ShinyVox, a voice-practice app: cross-cutting docs, the issue tracker, shared Claude Code setup. Component repos sit beside this one in the org folder (`../<repo>`); `docs/repos.md` lists them.
 
 ## Rules
 

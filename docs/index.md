@@ -11,14 +11,15 @@ These apply to every repo; repo-specific conventions live in that repo.
 | Document | Summary |
 |---|---|
 | [domain-language.md](domain-language.md) | Definitions of the terms we use, for the product and for engineering. |
+| [getting-started.md](getting-started.md) | Set up a machine, then start, work on and finish a branch. |
 | [repos.md](repos.md) | The repos and what each is responsible for. |
 
 ## How we work
 
 | Document | Summary |
 |---|---|
-| [conventions.md](conventions.md) | How repos, branches, issues and docs are organised. |
-| [dev-environment.md](dev-environment.md) | The shared devcontainer and Claude Code setup. |
+| [conventions.md](conventions.md) | How repos, issues and docs are organised. |
+| [dev-environment.md](dev-environment.md) | The org folder, worktrees, the devcontainer and Claude Code setup. |
 
 ## Agents and access
 

@@ -1,75 +1,14 @@
 ---
 group: How we work
-summary: "How repos, branches, issues and docs are organised."
+summary: "How repos, issues and docs are organised."
 ---
 # Conventions
 
-How repos, branches, issues and docs are organised, for every ShinyVox repo.
+How repos, issues and docs are organised, for every ShinyVox repo.
 
-- Repos are `shinyvox/<component>`, no prefix, created by hand. Example: `shinyvox/infra`.
+- On github, repos are `shinyvox/<component>`, no prefix, created by hand. Example: `shinyvox/infra`.
 - All issues live on the hub (`shinyvox/shinyvox`), labelled by component (`mobile`, `extension`, `backend`). Reference them from other repos as `shinyvox/shinyvox#N`.
-- Component repos are submodules under `repos/`. Commit inside the component first, then update the pointer in the hub. (aspirational) None added yet: infra joins with the `teams` work.
-
-## Worktrees
-
-People and agent sessions work on several branches at once. Each branch gets its own folder, so nobody edits another's files.
-
-### Guidelines
-
-- The main checkout (`~/Repos/shinyvox`) stays on `main`. Nobody works in it.
-- One folder per branch, beside the main checkout: `~/Repos/shinyvox-<branch>`. It is a git worktree of the hub.
-- A component gets the same branch name, and only if the work changes it. Its folder (`repos/<component>`) is then a worktree of the component's main checkout, not a new clone, so all its branches and commits stay in one place. Leave other components empty.
-- A branch can be checked out in one folder only.
-- Create worktrees yourself, with the steps below. Claude Code's own worktrees (`claude --worktree`, the desktop app) go inside the repo under `.claude/worktrees/` and leave components empty.
-- Do not put worktrees inside a repo. Editors show every file twice.
-- To work with an agent session, open the session's folder.
-
-### Practical steps
-
-The examples use the branch `teams`, which changes infra.
-
-1. **Check the base.** Both main checkouts are on `main`, with nothing uncommitted:
-
-   ```sh
-   git -C ~/Repos/shinyvox status
-   git -C ~/Repos/shinyvox/repos/infra status
-   ```
-
-2. **Create the hub folder,** with a new branch from `main`:
-
-   ```sh
-   git -C ~/Repos/shinyvox worktree add -b teams ~/Repos/shinyvox-teams main
-   ```
-
-3. **Add each component the work changes,** on the same branch name. If `repos/infra` exists and is empty, remove it first:
-
-   ```sh
-   rmdir ~/Repos/shinyvox-teams/repos/infra
-   git -C ~/Repos/shinyvox/repos/infra worktree add -b teams ~/Repos/shinyvox-teams/repos/infra main
-   ```
-
-4. **Open the folder** in your editor: `code ~/Repos/shinyvox-teams`.
-
-5. **Start Claude Code in the folder:** `cd ~/Repos/shinyvox-teams && claude`. Do not use `--worktree`. To move a session that is already running, tell it to enter `~/Repos/shinyvox-teams`. Claude Code may ask you to approve the path.
-
-6. **Commit and push.** Commit in the component first, then commit `repos/infra` in the hub folder to update the pointer. Push both branches and open a PR in each repo.
-
-7. **To continue a branch that already exists,** leave out `-b`:
-
-   ```sh
-   git -C ~/Repos/shinyvox worktree add ~/Repos/shinyvox-teams teams
-   ```
-
-8. **When the branch is merged,** remove the component worktree first, then the hub's:
-
-   ```sh
-   git -C ~/Repos/shinyvox/repos/infra worktree remove ~/Repos/shinyvox-teams/repos/infra
-   git -C ~/Repos/shinyvox worktree remove ~/Repos/shinyvox-teams
-   ```
-
-   `git worktree list` shows every worktree. `git worktree prune` removes records of folders that no longer exist.
-
-On a new machine, clone each component on its own into `~/Repos/shinyvox/repos/<component>`. Do not use `git clone --recursive`: it stores the component inside the hub's `.git`, and worktrees made from there break.
+- Repos sit side by side in the org folder (e.g. `~/Repos/shinyvox/`), with no submodules. `docs/repos.md` lists the repos and their folders. See `docs/dev-environment.md`.
 
 ## How we document
 
