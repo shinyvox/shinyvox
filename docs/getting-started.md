@@ -37,8 +37,8 @@ git clone git@github.com:shinyvox/shinyvox.git ~/Repos/shinyvox/shinyvox
 1. Open the branch's workspace.
 
    - On the host: `code ~/Repos/shinyvox/worktree_branch.code-workspace`.
-   - In the devcontainer: open the hub, run **Dev Containers: Reopen in Container**, then **File → Open Workspace from File** → `/workspaces/worktree_branch.code-workspace`. This path is inside the container. It is the same file as `~/Repos/shinyvox/worktree_branch.code-workspace` on the host.
-2. Start Claude Code in the worktree: `cd ~/Repos/shinyvox/shinyvox-worktree_branch && claude` (in the devcontainer: `/workspaces/shinyvox-worktree_branch`). Do not use `--worktree`. To move a session that is already running, tell it to enter the worktree. Claude Code may ask you to approve the path.
+   - In the devcontainer: run **Dev Containers: Open Workspace in Container…** and pick `~/Repos/shinyvox/worktree_branch.code-workspace`. It uses the org folder's `.devcontainer/` (made by `setup-org.sh`). After the first time, reopen it from **File → Open Recent**. Inside the container, the org folder is `/workspaces`.
+2. Start Claude Code in the worktree: `cd ~/Repos/shinyvox/shinyvox-worktree_branch && claude` (in the devcontainer: `/workspaces/shinyvox-worktree_branch`). Do not use `--worktree`. To move a session that is already running, tell it to enter the worktree. Claude Code may ask you to approve the path. The first session in each repo asks you to trust it: accept, or the hub's rules (imported by the repo's `CLAUDE.md`) are not loaded. Once per repo covers all its worktrees.
 3. Commit and push in each worktree, and open a PR in each repo.
 
 ## Finish

@@ -5,6 +5,7 @@
 #     infra/                     component repos, beside the hub
 #     shinyvox.code-workspace    copied from org/ once, then yours
 #     .devcontainer/             generated from the hub's, so a workspace here opens in the container
+# It also warns about repos that don't point back at the hub (see templates/repo/).
 # Safe to run again: it only adds what's missing and never overwrites your copies.
 set -euo pipefail
 
@@ -59,3 +60,30 @@ with open(os.path.join(org, ".devcontainer", "devcontainer.json"), "w") as f:
     f.write("\n")
 PY
 echo "Wrote $ORG/.devcontainer/devcontainer.json"
+
+# 5. Every other repo must point back at the hub: CLAUDE.md imports the hub's, and
+#    .claude/settings.json lets sessions read it. Copy both from templates/repo/.
+#    Only warns: fixing a repo is a change to that repo, made on a branch with a PR.
+HUBNAME="$(basename "$HUB")"
+for repo in "$ORG"/*/; do
+  repo="${repo%/}"
+  [ -d "$repo/.git" ] && [ "$repo" != "$HUB" ] || continue
+  missing=""
+  if ! grep -qx "@../$HUBNAME/CLAUDE.md" "$repo/CLAUDE.md" 2>/dev/null; then
+    missing="$missing CLAUDE.md (hub import)"
+  fi
+  if ! python3 - "$repo/.claude/settings.json" "../$HUBNAME" <<'PY'
+import json, sys
+try:
+    dirs = json.load(open(sys.argv[1])).get("permissions", {}).get("additionalDirectories", [])
+except (OSError, ValueError):
+    sys.exit(1)
+sys.exit(0 if sys.argv[2] in dirs else 1)
+PY
+  then
+    missing="$missing .claude/settings.json (additionalDirectories)"
+  fi
+  if [ -n "$missing" ]; then
+    echo "WARNING: $(basename "$repo") doesn't point back at the hub. Missing:$missing. Copy from $HUBNAME/templates/repo/."
+  fi
+done
