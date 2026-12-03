@@ -12,15 +12,20 @@ set -euo pipefail
 HUB="$(cd "$(dirname "$0")/.." && pwd)"
 ORG="$(dirname "$HUB")"
 
-# 1. Clone component repos that are missing. Keep in step with docs/repos.md.
+# 0. Stop early if a tool is missing or too old.
+"$HUB/scripts/doctor.sh" tools
+
+# 1. Clone component repos that are missing. The list is in scripts/repos.txt.
 while read -r name url; do
+  case "$name" in ''|'#'*) continue ;; esac
   if [ ! -d "$ORG/$name" ]; then
     echo "Cloning $name into $ORG/$name"
-    git clone "$url" "$ORG/$name"
+    git clone "$url" "$ORG/$name" </dev/null || {
+      echo "Could not clone $name. Check that you have access to $url, then run this script again." >&2
+      exit 1
+    }
   fi
-done <<'EOF'
-infra git@github.com:shinyvox/infra.git
-EOF
+done < "$HUB/scripts/repos.txt"
 
 # 2. Relative worktree paths, so worktrees still work when the org folder is mounted
 #    somewhere else (devcontainer, sandbox). Needs git 2.48 or later everywhere.
@@ -87,3 +92,7 @@ PY
     echo "WARNING: $(basename "$repo") doesn't point back at the hub. Missing:$missing. Copy from $HUBNAME/templates/repo/."
   fi
 done
+
+# 6. Check the result.
+echo "Checking the setup:"
+"$HUB/scripts/doctor.sh"
