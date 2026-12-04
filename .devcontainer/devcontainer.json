@@ -26,7 +26,8 @@
         "ms-python.python",
         "ms-python.vscode-pylance",
         "charliermarsh.ruff",
-        "anthropic.claude-code"
+        "anthropic.claude-code",
+        "mhutchie.git-graph"
       ],
       "settings": {
         "python.defaultInterpreterPath": "/usr/bin/python3"
