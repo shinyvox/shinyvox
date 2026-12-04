@@ -12,19 +12,15 @@
       "installTools": false
     },
     "ghcr.io/devcontainers/features/node:1": {
-      "version": "lts"
+      "version": "lts",
+      "pnpmVersion": "none"
     },
     "ghcr.io/devcontainers/features/github-cli:1": {},
-    "ghcr.io/anthropics/devcontainer-features/claude-code:1": {},
     "ghcr.io/devcontainers/features/terraform:1": {
       "version": "1.17.2",
       "tflint": "latest"
     }
   },
-  "overrideFeatureInstallOrder": [
-    "ghcr.io/devcontainers/features/node",
-    "ghcr.io/anthropics/devcontainer-features/claude-code"
-  ],
   "customizations": {
     "vscode": {
       "extensions": [

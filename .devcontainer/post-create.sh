@@ -7,6 +7,10 @@ CLAUDE_CONFIG_DIR="${CLAUDE_CONFIG_DIR:-/home/vscode/.claude}"
 # sessions survive rebuilds. Docker creates the volume owned by root: take it over.
 sudo chown vscode:vscode "$CLAUDE_CONFIG_DIR"
 
+# Claude Code: the native build, installed as this user into ~/.local, so it updates itself.
+# Not the devcontainer feature: features run as root, so its npm install is root-owned and can't update.
+curl -fsSL https://claude.ai/install.sh | bash
+
 # Container-only permissions. Copied once, so changes made in the container are kept.
 if [ ! -f "$CLAUDE_CONFIG_DIR/settings.json" ]; then
   cp .devcontainer/claude-settings.json "$CLAUDE_CONFIG_DIR/settings.json"
