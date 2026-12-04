@@ -57,7 +57,7 @@ A name in braces, such as `{branch}`, is a placeholder for your own value.
 
 - **Shared settings** are in each repo's `.claude/settings.json` (committed). They apply wherever Claude Code runs, the host included: the `.env` deny, and in component repos, read access to the hub.
 - **Personal settings** go in `.claude/settings.local.json` (gitignored) or your own `~/.claude`.
-- **In the devcontainer,** Claude Code is the native build, installed by `post-create.sh` as `vscode`, so it can update itself. The devcontainer feature for Claude Code installs it with npm as root, so updates fail.
+- **In the devcontainer,** Claude Code is the native build, installed by `post-create.sh` as `vscode`, so it can update itself. The devcontainer feature for Claude Code installs it with npm as root, so updates fail. For the same reason the node feature doesn't install pnpm (`pnpmVersion: none`): no repo uses it, and the feature's copy is root-owned. If a repo needs pnpm, install it as `vscode`.
 - **In the devcontainer,** Claude Code's config (login, sessions, memory) is in the `claude-config` volume, so it survives rebuilds. On first create, `.devcontainer/claude-settings.json` is copied in. It allows tools without asking, in the container only.
 
 ## Why it is set up this way
