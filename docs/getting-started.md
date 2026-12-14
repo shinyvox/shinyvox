@@ -133,13 +133,19 @@ On macOS, this function starts VS Code with the token and opens a workspace in t
    shinyvox() {
      local org="$HOME/Repos/shinyvox"
      local key="shinyvox-devcontainer"
-     local name="${1//\//-}" PROMPT3="Open which workspace? " COLUMNS=1
+     local name="${1//\//-}"
      local -a names
      names=("$org"/*.code-workspace(N:t:r))
      names=(${(M)names:#shinyvox} ${names:#shinyvox})   # main checkouts first
      if [[ -z "$name" ]]; then
-       select name in $names; do [[ -n "$name" ]] && break; done
-       [[ -n "$name" ]] || return 1
+       local i choice
+       for i in {1..$#names}; do echo "$i) $names[i]"; done
+       read -r "choice?Open which workspace? " || return 1
+       if [[ "$choice" != <-> ]] || (( choice < 1 || choice > $#names )); then
+         echo "Not in the menu: $choice" >&2
+         return 1
+       fi
+       name="$names[choice]"
      fi
      local ws="$name.code-workspace"
      [[ -f "$org/$ws" ]] || { echo "No workspace $ws in $org" >&2; return 1; }
