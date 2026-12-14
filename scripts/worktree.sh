@@ -15,7 +15,7 @@ set -euo pipefail
 HUB="$(cd "$(dirname "$0")/.." && pwd)"
 ORG="$(dirname "$HUB")"
 
-usage() { sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
+usage() { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
 
 repos() { # main checkouts in the org folder: folders whose .git is a directory
   for d in "$ORG"/*/; do [ -d "$d.git" ] && basename "$d"; done
@@ -104,14 +104,6 @@ case "$cmd" in
       fi
     done
     write_workspace "$slug"
-
-    echo
-    echo "Next:"
-    echo "  1. In VS Code, run \"Dev Containers: Open Workspace in Container…\" and pick $ORG/$slug.code-workspace"
-    echo "  2. In the devcontainer, start Claude Code in a worktree:"
-    for repo in "$@"; do
-      echo "       cd /workspaces/$repo-$slug && claude"
-    done
     ;;
   remove)
     [ $# -eq 1 ] || usage

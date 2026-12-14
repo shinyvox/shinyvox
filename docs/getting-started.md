@@ -115,60 +115,45 @@ When the token expires, create a new one and do step 5 again.
 
 ## 2. Start a branch
 
-On the host, create a worktree of every repo, all on your branch. You do this on the host because the next step, to open the branch's workspace in the devcontainer, also starts there.
+In the devcontainer, open a terminal and run `wt` with the name of your branch. For example:
 
 ```sh
-~/Repos/shinyvox/shinyvox/scripts/worktree.sh add {branch}
+wt fix-typo
 ```
 
-For example, for a branch `fix-typo`:
+It does this:
 
-```sh
-~/Repos/shinyvox/shinyvox/scripts/worktree.sh add fix-typo
-```
-
-The script does this:
-
-- It makes one folder per repo, named `{repo}-{branch}`. In the example: `shinyvox-fix-typo` and `infra-fix-typo`.
+- It makes a worktree of every repo, named `{repo}-{branch}`. In the example: `shinyvox-fix-typo` and `infra-fix-typo`.
 - It uses the branch if it exists (locally or on `origin`). If not, it creates the branch from your local `main`.
-- It does not change `main`. If a main checkout is behind `origin/main`, is not on `main`, or has uncommitted changes, the script warns you and asks if you want to continue. To update `main` first, answer no and run the command in the warning.
-- It writes `{branch}.code-workspace` in the org folder. The workspace shows the branch's worktrees, and no main checkouts.
-- It prints the next steps, with the paths to use.
+- It does not change `main`. If a main checkout is behind `origin/main`, is not on `main`, or has uncommitted changes, it warns you and asks if you want to continue. To update `main` first, answer no and run the command in the warning.
+- It opens a VS Code window that shows the branch's worktrees, and no main checkouts. The window uses the same devcontainer, so nothing is built again.
+
+To go back to a branch, run `wt` and pick it from the menu. `wt shinyvox` opens the main checkouts.
 
 ## 3. Work on it
 
-1. On the host, open the branch's workspace in the devcontainer:
-
-   1. In VS Code, run **Dev Containers: Open Workspace in Container…**.
-   2. Pick `~/Repos/shinyvox/{branch}.code-workspace`.
-
-   After the first time, reopen it from **File → Open Recent**.
-
-   From here to the end of part 3, you are in the devcontainer.
-
-2. In the devcontainer, open a terminal (**Terminal → New Terminal**) and start Claude Code in the worktree of the repo you want to change:
-
-   ```sh
-   cd /workspaces/{repo}-{branch}
-   claude
-   ```
+1. In the branch's window, open a terminal (**Terminal → New Terminal**). Pick the worktree of the repo you want to change.
+2. Run `claude`.
 
    - Do not use `claude --worktree`. It puts the worktree in the wrong place.
    - To move a session that is already running, tell it to enter the worktree. Claude Code may ask you to approve the path.
    - The first session in each repo asks you to trust it. Accept, or the hub's rules (imported by the repo's `CLAUDE.md`) are not loaded. Once per repo covers all its worktrees.
 
 3. Make the change, or tell Claude Code what to change.
-
 4. Commit, push and open a PR in each repo you changed. Ignore the others. Never push to `main`.
-
-To work on the host and not in the devcontainer, open the workspace with `code ~/Repos/shinyvox/{branch}.code-workspace`, and use `~/Repos/shinyvox` where the steps say `/workspaces`.
 
 ## 4. Finish
 
-When the branch is merged, close its VS Code window. Then, on the host, remove its worktrees and workspace. Git refuses if a worktree has uncommitted changes. A branch with commits of its own is kept. In the other repos, it is deleted.
+When the branch is merged, close its VS Code window. Then, in another window's terminal, remove the branch:
 
 ```sh
-~/Repos/shinyvox/shinyvox/scripts/worktree.sh remove {branch}
+wt rm fix-typo
 ```
 
-`scripts/worktree.sh list` shows every worktree in every repo.
+Git refuses if a worktree has uncommitted changes. A branch with commits of its own is kept. In the other repos, it is deleted.
+
+`wt ls` shows every worktree in every repo.
+
+## Work on the host
+
+`wt` is for the devcontainer. On the host, use `~/Repos/shinyvox/shinyvox/scripts/worktree.sh add {branch}`, then open `~/Repos/shinyvox/{branch}.code-workspace` in VS Code.

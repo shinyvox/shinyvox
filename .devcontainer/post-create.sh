@@ -16,6 +16,10 @@ if [ ! -f "$CLAUDE_CONFIG_DIR/settings.json" ]; then
   cp .devcontainer/claude-settings.json "$CLAUDE_CONFIG_DIR/settings.json"
 fi
 
+# wt: start, open and remove branches from any terminal (scripts/wt).
+mkdir -p "$HOME/.local/bin"
+ln -sf "$PWD/scripts/wt" "$HOME/.local/bin/wt"
+
 # The repos are mounted from the host, so their owner differs from this user. Trust them.
 git config --global --add safe.directory '*'
 

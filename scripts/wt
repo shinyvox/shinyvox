@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Work on a branch, from a terminal in the devcontainer (see docs/getting-started.md).
+#
+#   wt                pick a workspace from a menu, and open its window
+#   wt <branch>       open the branch's window. Makes the branch's worktrees first if there are none.
+#   wt rm [<branch>]  remove the branch's worktrees and workspace
+#   wt ls             list the worktrees in every repo
+#
+# "wt shinyvox" opens the main checkouts. worktree.sh does the work on the worktrees.
+# post-create.sh puts wt on the PATH.
+set -euo pipefail
+
+SCRIPTS="$(dirname "$(readlink -f "$0")")"
+ORG="$(dirname "$(dirname "$SCRIPTS")")"
+MAIN=shinyvox   # shinyvox.code-workspace: the main checkouts
+
+pick() { # pick <question> [with-main]: print the name the user picks
+  local names=() file name choice i
+  if [ "${2:-}" = with-main ] && [ -e "$ORG/$MAIN.code-workspace" ]; then names+=("$MAIN"); fi
+  for file in "$ORG"/*.code-workspace; do
+    name="$(basename "$file" .code-workspace)"
+    if [ -e "$file" ] && [ "$name" != "$MAIN" ]; then names+=("$name"); fi
+  done
+  if [ "${#names[@]}" -eq 0 ]; then echo "There are no branches. To start one: wt <branch>" >&2; return 1; fi
+  for i in "${!names[@]}"; do echo "$((i + 1))) ${names[$i]}" >&2; done
+  read -r -p "$1 " choice || { echo >&2; return 1; }
+  if ! [[ "$choice" =~ ^[1-9][0-9]{0,3}$ ]] || [ "$choice" -gt "${#names[@]}" ]; then
+    echo "Not in the menu: $choice" >&2; return 1
+  fi
+  echo "${names[$((choice - 1))]}"
+}
+
+open_window() { # open_window <workspace file>
+  local socket
+  if command -v code >/dev/null; then
+    code "$1" 2>/dev/null && return
+    # This terminal can belong to a VS Code window that is closed. Try the other windows, newest first.
+    for socket in $(ls -t /tmp/vscode-ipc-*.sock 2>/dev/null); do
+      VSCODE_IPC_HOOK_CLI="$socket" code "$1" 2>/dev/null && return
+    done
+  fi
+  echo "Could not open a VS Code window. In VS Code, use File > Open Workspace from File, and pick $1" >&2
+  return 1
+}
+
+case "${1:-}" in
+  -h|--help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit ;;
+  ls) exec "$SCRIPTS/worktree.sh" list ;;
+  rm)
+    name="${2:-}"
+    [ -n "$name" ] || name="$(pick "Remove which branch?")"
+    if [ "$name" = "$MAIN" ]; then echo "$MAIN is the main checkouts. It cannot be removed." >&2; exit 1; fi
+    if [ ! -e "$ORG/${name//\//-}.code-workspace" ]; then echo "No branch $name here. To see them: wt ls" >&2; exit 1; fi
+    "$SCRIPTS/worktree.sh" remove "$name"
+    echo "Removed $name. If its VS Code window is open, close it."
+    exit ;;
+  -*) echo "Unknown option: $1. See wt --help" >&2; exit 1 ;;
+  "") name="$(pick "Open which workspace?" with-main)" ;;
+  *) name="$1" ;;
+esac
+
+workspace="$ORG/${name//\//-}.code-workspace"
+[ -e "$workspace" ] || "$SCRIPTS/worktree.sh" add "$name"
+open_window "$workspace"

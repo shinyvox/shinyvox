@@ -40,11 +40,11 @@ A name in braces, such as `{branch}`, is a placeholder for your own value.
 ## Worktrees
 
 - A branch gets a worktree of every repo, beside the main checkouts, named `{repo}-{branch}` (e.g. `infra-fix-typo`). The branch has the same name in each. You then see the whole set in one window, and never a main checkout beside a worktree.
-- Push only the repos you change. When the branch is removed, `scripts/worktree.sh` deletes it in the repos where it has no commits of its own.
+- Push only the repos you change. When you remove the branch, it is deleted in the repos where it has no commits of its own.
 - A branch can be checked out in one folder only.
 - Worktrees use relative paths. Every git that opens these repos must be 2.48 or later.
 - A new branch starts from your local `main`. `scripts/worktree.sh` never changes `main`: if a main checkout is behind `origin/main`, not on `main`, or has uncommitted changes, it warns and asks before it continues.
-- Create worktrees with `scripts/worktree.sh`, not Claude Code (`claude --worktree`, the desktop app). Claude Code puts them inside the repo, under `.claude/worktrees/`, where editors show every file twice.
+- Create worktrees with `wt` in the devcontainer, or `scripts/worktree.sh` on the host. `wt` (`scripts/wt`) uses `worktree.sh`, and also opens the branch's window. Do not create them with Claude Code (`claude --worktree`, the desktop app). Claude Code puts them inside the repo, under `.claude/worktrees/`, where editors show every file twice.
 - To work with an agent session, open the session's folder.
 
 ## The devcontainer
