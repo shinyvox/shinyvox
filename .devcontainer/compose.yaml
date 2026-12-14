@@ -11,8 +11,10 @@ services:
       - ../..:/workspaces:cached
       # Claude Code's config (login, sessions, memory), kept across rebuilds. CLAUDE_CONFIG_DIR points here.
       - claude-config:/home/vscode/.claude
+      # The GitHub login (gh auth login), kept across rebuilds.
+      - gh-config:/home/vscode/.config/gh
     env_file:
-      # Workspace-level dev settings (e.g. the commit author). Gitignored. GH_TOKEN is not here: see devcontainer.json.
+      # Workspace-level dev settings (e.g. the commit author). Gitignored. Not the GitHub token: use gh auth login.
       - path: ../.env
         required: false
     ports:
@@ -23,3 +25,4 @@ services:
 
 volumes:
   claude-config:
+  gh-config:

@@ -19,8 +19,9 @@ fi
 # The repos are mounted from the host, so their owner differs from this user. Trust them.
 git config --global --add safe.directory '*'
 
-# GitHub: git gets GH_TOKEN (see devcontainer.json) from gh. The token only works over HTTPS, so
-# rewrite SSH remotes here: the repos are shared with the host, where they stay on SSH.
-# --force: set it up even if there is no token yet.
+# GitHub: the login (gh auth login) is in a named volume too. Docker also creates ~/.config as root.
+sudo chown vscode:vscode "$HOME/.config" "$HOME/.config/gh"
+# Git uses the gh login. That only works over HTTPS, so rewrite SSH remotes here: the repos are
+# shared with the host, where they stay on SSH. --force: set it up before the first login.
 gh auth setup-git --hostname github.com --force
 git config --global --replace-all url."https://github.com/".insteadOf "git@github.com:"

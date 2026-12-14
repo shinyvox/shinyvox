@@ -73,42 +73,32 @@ You also need:
 
    The token can push to any branch that GitHub does not protect. Never push to `main`.
 
-4. On the host, store the token. On macOS, use the Keychain:
+4. On the host, open the org folder in the devcontainer:
 
-   ```sh
-   security add-generic-password -U -a "$USER" -s shinyvox-devcontainer -w
-   ```
-
-   Paste the token when the command asks for a password. Do not put the token in the command or in a file. On other systems, use the system's secret store.
-
-5. On the host, start VS Code with the token:
-
-   1. Quit VS Code if it is open. If you do not, it does not get the token.
-   2. Run:
-
-      ```sh
-      SHINYVOX_GH_TOKEN="$(security find-generic-password -a "$USER" -s shinyvox-devcontainer -w)" code
-      ```
-
-   Start VS Code this way each time you work on ShinyVox. To do this and the next step with one command, see [the `shinyvox` command](#optional-the-shinyvox-command).
-
-6. In VS Code, open the org folder in the devcontainer:
-
-   1. Open the command palette (**View → Command Palette…**).
-   2. Run **Dev Containers: Open Workspace in Container…**.
-   3. Pick `~/Repos/shinyvox/shinyvox.code-workspace`.
+   1. Open VS Code.
+   2. Open the command palette (**View → Command Palette…**).
+   3. Run **Dev Containers: Open Workspace in Container…**.
+   4. Pick `~/Repos/shinyvox/shinyvox.code-workspace`.
 
    The first time, VS Code builds the devcontainer. Wait until it finishes.
 
-7. In the devcontainer, log in to Claude Code:
+5. In the devcontainer, log in to GitHub:
 
    1. In the VS Code window that opened, open a terminal (**Terminal → New Terminal**). If VS Code asks for a folder, pick the hub.
-   2. Run `claude`.
-   3. Follow the steps to log in. The login stays when the devcontainer is rebuilt.
-   4. Claude Code asks if you trust the folder. Accept. If you do not, the hub's rules are not loaded.
-   5. Type `/exit`.
+   2. Run `gh auth login`.
+   3. Choose **GitHub.com**, then **HTTPS**, then **Yes** to authenticate Git.
+   4. Choose **Paste an authentication token**, and paste the token from step 3. Do not log in with a web browser: that gives the devcontainer more access than the token.
 
-8. In the devcontainer, check the setup. In the same terminal, run:
+   The login stays when the devcontainer is rebuilt.
+
+6. In the devcontainer, log in to Claude Code:
+
+   1. In the same terminal, run `claude`.
+   2. Follow the steps to log in. The login stays when the devcontainer is rebuilt.
+   3. Claude Code asks if you trust the folder. Accept. If you do not, the hub's rules are not loaded.
+   4. Type `/exit`.
+
+7. In the devcontainer, check the setup. In the same terminal, run:
 
    ```sh
    gh auth status
@@ -117,52 +107,11 @@ You also need:
 
 The machine is ready when:
 
-- `gh auth status` shows that you are logged in with `GH_TOKEN`,
+- `gh auth status` shows that you are logged in,
 - `doctor.sh` prints `All checks passed.` in the devcontainer, and
 - `claude` starts without asking you to log in.
 
-When the token expires, create a new one and do steps 4 and 5 again.
-
-### Optional: the `shinyvox` command
-
-On macOS, this function starts VS Code with the token and opens a workspace in the devcontainer. `shinyvox` shows a menu of the workspaces in the org folder. `shinyvox {branch}` opens that branch's workspace without the menu.
-
-1. On the host, add this to `~/.zshrc`. If your org folder or the name of your token in the Keychain is different, change the first two lines of the function.
-
-   ```zsh
-   shinyvox() {
-     local org="$HOME/Repos/shinyvox"
-     local key="shinyvox-devcontainer"
-     local name="${1//\//-}"
-     local -a names
-     names=("$org"/*.code-workspace(N:t:r))
-     names=(${(M)names:#shinyvox} ${names:#shinyvox})   # main checkouts first
-     if [[ -z "$name" ]]; then
-       local i choice
-       for i in {1..$#names}; do echo "$i) $names[i]"; done
-       read -r "choice?Open which workspace? " || return 1
-       if [[ "$choice" != <-> ]] || (( choice < 1 || choice > $#names )); then
-         echo "Not in the menu: $choice" >&2
-         return 1
-       fi
-       name="$names[choice]"
-     fi
-     local ws="$name.code-workspace"
-     [[ -f "$org/$ws" ]] || { echo "No workspace $ws in $org" >&2; return 1; }
-     local cfg="$org/.devcontainer/devcontainer.json"
-     local token context json hex
-     token="$(security find-generic-password -a "$USER" -s "$key" -w)" || return 1
-     context="$(docker context show)" || return 1
-     json='{"hostPath":"'$org/$ws'","localDocker":false,"settings":{"context":"'$context'"},"configFile":{"$mid":1,"fsPath":"'$cfg'","path":"'$cfg'","scheme":"file"}}'
-     hex="$(printf '%s' "$json" | xxd -p | tr -d '\n')"
-     SHINYVOX_GH_TOKEN="$token" code --file-uri "vscode-remote://dev-container+${hex}/workspaces/$ws"
-   }
-   ```
-
-2. Run `source ~/.zshrc`, or open a new terminal.
-3. Quit VS Code if it is open, then run `shinyvox`. After that, you can run it again while VS Code is open.
-
-The address that the function builds is internal to VS Code, so a VS Code update can break it. If it does, do steps 5 and 6 above.
+When the token expires, create a new one and do step 5 again.
 
 ## 2. Start a branch
 
@@ -190,11 +139,8 @@ The script does this:
 
 1. On the host, open the branch's workspace in the devcontainer:
 
-   If you have [the `shinyvox` command](#optional-the-shinyvox-command), run `shinyvox {branch}`. If not:
-
-   1. Start VS Code with the token (part 1, step 5), if it is not running.
-   2. Run **Dev Containers: Open Workspace in Container…**.
-   3. Pick `~/Repos/shinyvox/{branch}.code-workspace`.
+   1. In VS Code, run **Dev Containers: Open Workspace in Container…**.
+   2. Pick `~/Repos/shinyvox/{branch}.code-workspace`.
 
    After the first time, reopen it from **File → Open Recent**.
 

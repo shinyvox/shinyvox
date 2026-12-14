@@ -12,7 +12,7 @@ ShinyVox is a voice-practice app with improv roots. It starts with two modes:
 1. Install the tools.
 2. Clone this repo and run `scripts/setup-org.sh`.
 3. Create a GitHub token for the devcontainer.
-4. Open the code in the devcontainer and log in to Claude Code.
+4. Open the code in the devcontainer, and log in to GitHub and Claude Code.
 5. For each change: create a worktree, work in it, open a pull request.
 
 The rest of this section is for finding your way around.
