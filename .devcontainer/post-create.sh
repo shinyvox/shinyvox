@@ -16,5 +16,14 @@ if [ ! -f "$CLAUDE_CONFIG_DIR/settings.json" ]; then
   cp .devcontainer/claude-settings.json "$CLAUDE_CONFIG_DIR/settings.json"
 fi
 
+# wt: start, open and remove branches from any terminal (scripts/wt).
+mkdir -p "$HOME/.local/bin"
+ln -sf "$PWD/scripts/wt" "$HOME/.local/bin/wt"
+
 # The repos are mounted from the host, so their owner differs from this user. Trust them.
 git config --global --add safe.directory '*'
+
+# GitHub: the login (gh auth login) is in a named volume too. Docker also creates ~/.config as root.
+sudo chown vscode:vscode "$HOME/.config" "$HOME/.config/gh"
+# Git uses the gh login. --force: set it up before the first login.
+gh auth setup-git --hostname github.com --force

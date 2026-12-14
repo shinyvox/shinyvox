@@ -38,11 +38,12 @@ fi
 
 if [ "${1:-}" != tools ]; then
   # --- GitHub access, with the hub's own remote.
-  if GIT_SSH_COMMAND="ssh -o BatchMode=yes -o ConnectTimeout=10" \
+  # Never ask for a username or password: without a login, fail.
+  if GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=true \
       git -C "$HUB" ls-remote --exit-code origin HEAD >/dev/null 2>&1; then
     ok "GitHub access ($(git -C "$HUB" remote get-url origin))"
   else
-    fail "Cannot reach the hub on GitHub. Check your SSH key: ssh -T git@github.com"
+    fail "Cannot reach the hub on GitHub. Check your login: gh auth status. The remote must use HTTPS, not SSH: git remote -v"
   fi
 
   # --- The org folder, as setup-org.sh leaves it.

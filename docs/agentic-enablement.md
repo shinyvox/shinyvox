@@ -13,3 +13,8 @@ summary: "Principles and policy for how agents and operators work together."
 ## Pull requests
 
 (aspirational) Who opens, reviews and merges pull requests.
+
+## GitHub access
+
+- **A developer directs the agent** in the devcontainer: the agent uses the developer's own token. See [getting-started.md](getting-started.md).
+- **The agent runs on its own:** (aspirational) it needs its own identity, possibly a GitHub App. Not decided, and nothing is built.

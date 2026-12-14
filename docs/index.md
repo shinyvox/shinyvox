@@ -11,7 +11,7 @@ These apply to every repo; repo-specific conventions live in that repo.
 | Document | Summary |
 |---|---|
 | [domain-language.md](domain-language.md) | Definitions of the terms we use, for the product and for engineering. |
-| [getting-started.md](getting-started.md) | Step by step: set up a machine, then start, work on and finish a branch. |
+| [getting-started.md](getting-started.md) | For developers, step by step: set up a machine, then start, work on and finish a branch. |
 | [repos.md](repos.md) | The repos and what each is responsible for. |
 
 ## How we work
