@@ -125,16 +125,16 @@ When the token expires, create a new one and do steps 4 and 5 again.
 
 ## 2. Start a branch
 
-On the host, create a worktree in each repo the work changes. You do this on the host because the next step, to open the branch's workspace in the devcontainer, also starts there.
+On the host, create a worktree of every repo, all on your branch. You do this on the host because the next step, to open the branch's workspace in the devcontainer, also starts there.
 
 ```sh
-~/Repos/shinyvox/shinyvox/scripts/worktree.sh add {branch} {repo}...
+~/Repos/shinyvox/shinyvox/scripts/worktree.sh add {branch}
 ```
 
-For example, for a branch `fix-typo` that changes the hub and infra:
+For example, for a branch `fix-typo`:
 
 ```sh
-~/Repos/shinyvox/shinyvox/scripts/worktree.sh add fix-typo shinyvox infra
+~/Repos/shinyvox/shinyvox/scripts/worktree.sh add fix-typo
 ```
 
 The script does this:
@@ -142,7 +142,7 @@ The script does this:
 - It makes one folder per repo, named `{repo}-{branch}`. In the example: `shinyvox-fix-typo` and `infra-fix-typo`.
 - It uses the branch if it exists (locally or on `origin`). If not, it creates the branch from your local `main`.
 - It does not change `main`. If a main checkout is behind `origin/main`, is not on `main`, or has uncommitted changes, the script warns you and asks if you want to continue. To update `main` first, answer no and run the command in the warning.
-- It writes `{branch}.code-workspace` in the org folder. The workspace shows the branch's worktrees, and always the hub, because the hub holds the context. If the branch changes the hub, you see the hub's worktree. If not, you see the hub's main checkout, labelled `(main)`.
+- It writes `{branch}.code-workspace` in the org folder. The workspace shows the branch's worktrees, and no main checkouts.
 - It prints the next steps, with the paths to use.
 
 ## 3. Work on it
@@ -157,7 +157,7 @@ The script does this:
 
    From here to the end of part 3, you are in the devcontainer.
 
-2. In the devcontainer, open a terminal (**Terminal → New Terminal**) and start Claude Code in the worktree:
+2. In the devcontainer, open a terminal (**Terminal → New Terminal**) and start Claude Code in the worktree of the repo you want to change:
 
    ```sh
    cd /workspaces/{repo}-{branch}
@@ -170,13 +170,13 @@ The script does this:
 
 3. Make the change, or tell Claude Code what to change.
 
-4. Commit and push in each worktree, and open a PR in each repo. Never push to `main`.
+4. Commit, push and open a PR in each repo you changed. Ignore the others. Never push to `main`.
 
 To work on the host and not in the devcontainer, open the workspace with `code ~/Repos/shinyvox/{branch}.code-workspace`, and use `~/Repos/shinyvox` where the steps say `/workspaces`.
 
 ## 4. Finish
 
-When the branch is merged, close its VS Code window. Then, on the host, remove its worktrees and workspace. Git refuses if a worktree has uncommitted changes. The branch is kept.
+When the branch is merged, close its VS Code window. Then, on the host, remove its worktrees and workspace. Git refuses if a worktree has uncommitted changes. A branch with commits of its own is kept. In the other repos, it is deleted.
 
 ```sh
 ~/Repos/shinyvox/shinyvox/scripts/worktree.sh remove {branch}

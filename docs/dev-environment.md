@@ -35,11 +35,12 @@ A name in braces, such as `{branch}`, is a placeholder for your own value.
 - Main checkouts stay on `main`. Nobody works in them: they are the base for worktrees.
 - `scripts/setup-org.sh` (in the hub) sets the org folder up: it clones the repos and prepares the folder for worktrees, VS Code and the devcontainer. It is safe to run again.
 - `scripts/doctor.sh` checks that the machine and the org folder are set up. It changes nothing.
-- VS Code workspaces live in the org folder, one per view. `shinyvox.code-workspace` opens the main checkouts. Each branch in progress has its own, `{branch}.code-workspace`, which opens that branch's worktrees, and always the hub, because the hub holds the context: the hub's worktree if the branch changes the hub, or else its main checkout. A branch's workspace is created with its worktrees and deleted with them. Workspace files are not in any repo.
+- VS Code workspaces live in the org folder, one per view. `shinyvox.code-workspace` opens the main checkouts. Each branch in progress has its own, `{branch}.code-workspace`, which opens that branch's worktrees and no main checkouts. A branch's workspace is created with its worktrees and deleted with them. Workspace files are not in any repo.
 
 ## Worktrees
 
-- Make a worktree only in the repos the work changes, beside the main checkouts, named `{repo}-{branch}` (e.g. `infra-fix-typo`). Use the same branch name in each.
+- A branch gets a worktree of every repo, beside the main checkouts, named `{repo}-{branch}` (e.g. `infra-fix-typo`). The branch has the same name in each. You then see the whole set in one window, and never a main checkout beside a worktree.
+- Push only the repos you change. When the branch is removed, `scripts/worktree.sh` deletes it in the repos where it has no commits of its own.
 - A branch can be checked out in one folder only.
 - Worktrees use relative paths. Every git that opens these repos must be 2.48 or later.
 - A new branch starts from your local `main`. `scripts/worktree.sh` never changes `main`: if a main checkout is behind `origin/main`, not on `main`, or has uncommitted changes, it warns and asks before it continues.
