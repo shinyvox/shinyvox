@@ -1,10 +1,12 @@
 ---
 group: Start here
-summary: "Step by step: set up a machine, then start, work on and finish a branch."
+summary: "For developers, step by step: set up a machine, then start, work on and finish a branch."
 ---
 # Getting started
 
-This guide takes you from nothing to a pull request, one step at a time. Do part 1 once. Do parts 2 to 4 for each branch.
+This guide is for developers: people who direct Claude Code in the devcontainer. The devcontainer uses your own GitHub account, so what you and Claude Code do there shows as you. For agents that run on their own, see [agentic-enablement.md](agentic-enablement.md#github-access).
+
+It takes you from nothing to a pull request, one step at a time. Do part 1 once. Do parts 2 to 4 for each branch.
 
 For how the environment is laid out and why, see [dev-environment.md](dev-environment.md).
 
@@ -32,7 +34,8 @@ Install these on the host:
 
 You also need:
 
-- An SSH key on your GitHub account. To check, run `ssh -T git@github.com`.
+- A GitHub account that is a member of the `shinyvox` organisation.
+- An SSH key on your GitHub account, for git on the host. To check, run `ssh -T git@github.com`.
 - An account to log in to Claude Code.
 
 ## 1. Set up a machine (once)
@@ -51,16 +54,53 @@ You also need:
 
    It clones the other repos and prepares the org folder for VS Code and the devcontainer. It then checks the result. Every line of the check must start with `ok`. If a line starts with `FAIL`, do what the line says, then run the script again. It is safe to run again.
 
-3. On the host, open the org folder in the devcontainer:
+3. On GitHub, create a token for the devcontainer:
 
-   1. Open VS Code.
-   2. Open the command palette (**View → Command Palette…**).
-   3. Run **Dev Containers: Open Workspace in Container…**.
-   4. Pick `~/Repos/shinyvox/shinyvox.code-workspace`.
+   1. Go to **Settings → Developer settings → Personal access tokens → Fine-grained tokens**, and generate a new token.
+   2. Set the resource owner to `shinyvox`, not your own account.
+   3. Set an expiry.
+   4. Give it access to the ShinyVox repos.
+   5. Set these repository permissions, and no others:
+
+      | Permission | Access | What it is for |
+      |---|---|---|
+      | Contents | Read and write | Fetch and push branches |
+      | Pull requests | Read and write | Open and review pull requests |
+      | Issues | Read and write | Work with issues on the hub |
+      | Metadata | Read-only | GitHub adds it for you |
+      | Commit statuses | Read-only | Optional: see if CI passed |
+      | Actions | Read-only | Optional: read CI logs |
+
+   The token can push to any branch that GitHub does not protect. Never push to `main`.
+
+4. On the host, store the token. On macOS, use the Keychain:
+
+   ```sh
+   security add-generic-password -U -a "$USER" -s shinyvox-devcontainer -w
+   ```
+
+   Paste the token when the command asks for a password. Do not put the token in the command or in a file. On other systems, use the system's secret store.
+
+5. On the host, start VS Code with the token:
+
+   1. Quit VS Code if it is open. If you do not, it does not get the token.
+   2. Run:
+
+      ```sh
+      SHINYVOX_GH_TOKEN="$(security find-generic-password -a "$USER" -s shinyvox-devcontainer -w)" code
+      ```
+
+   Start VS Code this way each time you work on ShinyVox. To make it shorter, put the command in a shell function.
+
+6. In VS Code, open the org folder in the devcontainer:
+
+   1. Open the command palette (**View → Command Palette…**).
+   2. Run **Dev Containers: Open Workspace in Container…**.
+   3. Pick `~/Repos/shinyvox/shinyvox.code-workspace`.
 
    The first time, VS Code builds the devcontainer. Wait until it finishes.
 
-4. In the devcontainer, log in to Claude Code:
+7. In the devcontainer, log in to Claude Code:
 
    1. In the VS Code window that opened, open a terminal (**Terminal → New Terminal**). If VS Code asks for a folder, pick the hub.
    2. Run `claude`.
@@ -68,16 +108,20 @@ You also need:
    4. Claude Code asks if you trust the folder. Accept. If you do not, the hub's rules are not loaded.
    5. Type `/exit`.
 
-5. In the devcontainer, check the setup. In the same terminal, run:
+8. In the devcontainer, check the setup. In the same terminal, run:
 
    ```sh
+   gh auth status
    /workspaces/shinyvox/scripts/doctor.sh
    ```
 
 The machine is ready when:
 
+- `gh auth status` shows that you are logged in with `GH_TOKEN`,
 - `doctor.sh` prints `All checks passed.` in the devcontainer, and
 - `claude` starts without asking you to log in.
+
+When the token expires, create a new one and do steps 4 and 5 again.
 
 ## 2. Start a branch
 
@@ -105,8 +149,9 @@ The script does this:
 
 1. On the host, open the branch's workspace in the devcontainer:
 
-   1. In VS Code, run **Dev Containers: Open Workspace in Container…**.
-   2. Pick `~/Repos/shinyvox/{branch}.code-workspace`.
+   1. Start VS Code with the token (part 1, step 5), if it is not running.
+   2. Run **Dev Containers: Open Workspace in Container…**.
+   3. Pick `~/Repos/shinyvox/{branch}.code-workspace`.
 
    After the first time, reopen it from **File → Open Recent**.
 
