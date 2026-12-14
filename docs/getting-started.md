@@ -90,7 +90,7 @@ You also need:
       SHINYVOX_GH_TOKEN="$(security find-generic-password -a "$USER" -s shinyvox-devcontainer -w)" code
       ```
 
-   Start VS Code this way each time you work on ShinyVox. To make it shorter, put the command in a shell function.
+   Start VS Code this way each time you work on ShinyVox. To do this and the next step with one command, see [the `shinyvox` command](#optional-the-shinyvox-command).
 
 6. In VS Code, open the org folder in the devcontainer:
 
@@ -123,6 +123,41 @@ The machine is ready when:
 
 When the token expires, create a new one and do steps 4 and 5 again.
 
+### Optional: the `shinyvox` command
+
+On macOS, this function starts VS Code with the token and opens a workspace in the devcontainer. `shinyvox` shows a menu of the workspaces in the org folder. `shinyvox {branch}` opens that branch's workspace without the menu.
+
+1. On the host, add this to `~/.zshrc`. If your org folder or the name of your token in the Keychain is different, change the first two lines of the function.
+
+   ```zsh
+   shinyvox() {
+     local org="$HOME/Repos/shinyvox"
+     local key="shinyvox-devcontainer"
+     local name="${1//\//-}" PROMPT3="Open which workspace? " COLUMNS=1
+     local -a names
+     names=("$org"/*.code-workspace(N:t:r))
+     names=(${(M)names:#shinyvox} ${names:#shinyvox})   # main checkouts first
+     if [[ -z "$name" ]]; then
+       select name in $names; do [[ -n "$name" ]] && break; done
+       [[ -n "$name" ]] || return 1
+     fi
+     local ws="$name.code-workspace"
+     [[ -f "$org/$ws" ]] || { echo "No workspace $ws in $org" >&2; return 1; }
+     local cfg="$org/.devcontainer/devcontainer.json"
+     local token context json hex
+     token="$(security find-generic-password -a "$USER" -s "$key" -w)" || return 1
+     context="$(docker context show)" || return 1
+     json='{"hostPath":"'$org/$ws'","localDocker":false,"settings":{"context":"'$context'"},"configFile":{"$mid":1,"fsPath":"'$cfg'","path":"'$cfg'","scheme":"file"}}'
+     hex="$(printf '%s' "$json" | xxd -p | tr -d '\n')"
+     SHINYVOX_GH_TOKEN="$token" code --file-uri "vscode-remote://dev-container+${hex}/workspaces/$ws"
+   }
+   ```
+
+2. Run `source ~/.zshrc`, or open a new terminal.
+3. Quit VS Code if it is open, then run `shinyvox`. After that, you can run it again while VS Code is open.
+
+The address that the function builds is internal to VS Code, so a VS Code update can break it. If it does, do steps 5 and 6 above.
+
 ## 2. Start a branch
 
 On the host, create a worktree of every repo, all on your branch. You do this on the host because the next step, to open the branch's workspace in the devcontainer, also starts there.
@@ -148,6 +183,8 @@ The script does this:
 ## 3. Work on it
 
 1. On the host, open the branch's workspace in the devcontainer:
+
+   If you have [the `shinyvox` command](#optional-the-shinyvox-command), run `shinyvox {branch}`. If not:
 
    1. Start VS Code with the token (part 1, step 5), if it is not running.
    2. Run **Dev Containers: Open Workspace in Container…**.
