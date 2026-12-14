@@ -12,7 +12,7 @@ services:
       # Claude Code's config (login, sessions, memory), kept across rebuilds. CLAUDE_CONFIG_DIR points here.
       - claude-config:/home/vscode/.claude
     env_file:
-      # Workspace-level dev secrets (e.g. GH_TOKEN for the issue tracker). Gitignored.
+      # Workspace-level dev settings (e.g. the commit author). Gitignored. GH_TOKEN is not here: see devcontainer.json.
       - path: ../.env
         required: false
     ports:

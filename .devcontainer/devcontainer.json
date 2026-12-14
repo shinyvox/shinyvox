@@ -49,7 +49,8 @@
     }
   },
   "remoteEnv": {
-    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
+    "GH_TOKEN": "${localEnv:SHINYVOX_GH_TOKEN}"
   },
   "postCreateCommand": ".devcontainer/post-create.sh",
   "remoteUser": "vscode"

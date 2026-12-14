@@ -18,3 +18,9 @@ fi
 
 # The repos are mounted from the host, so their owner differs from this user. Trust them.
 git config --global --add safe.directory '*'
+
+# GitHub: git gets GH_TOKEN (see devcontainer.json) from gh. The token only works over HTTPS, so
+# rewrite SSH remotes here: the repos are shared with the host, where they stay on SSH.
+# --force: set it up even if there is no token yet.
+gh auth setup-git --hostname github.com --force
+git config --global --replace-all url."https://github.com/".insteadOf "git@github.com:"

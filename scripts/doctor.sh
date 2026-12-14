@@ -42,7 +42,7 @@ if [ "${1:-}" != tools ]; then
       git -C "$HUB" ls-remote --exit-code origin HEAD >/dev/null 2>&1; then
     ok "GitHub access ($(git -C "$HUB" remote get-url origin))"
   else
-    fail "Cannot reach the hub on GitHub. Check your SSH key: ssh -T git@github.com"
+    fail "Cannot reach the hub on GitHub. On the host, check your SSH key: ssh -T git@github.com. In the devcontainer, check the token: gh auth status"
   fi
 
   # --- The org folder, as setup-org.sh leaves it.

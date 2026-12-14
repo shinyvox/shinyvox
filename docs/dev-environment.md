@@ -53,6 +53,18 @@ A name in braces, such as `{branch}`, is a placeholder for your own value.
 - The base image is Ubuntu 24.04. Relative worktrees need git 2.48 or later, which Debian doesn't ship; on Ubuntu the git feature installs a prebuilt release from the git-core PPA instead of building it from source.
 - Apps run in the container and listen on `0.0.0.0`. Simulators, emulators and Chrome run on the host.
 
+### GitHub access
+
+The devcontainer uses a GitHub token, not your SSH key. The token is optional: without it, the devcontainer starts, but git and `gh` have no token for GitHub.
+
+- **The token** is a fine-grained token made by your agent account. Its resource owner is `shinyvox`. It covers all repositories, with read and write access to Contents, Pull requests and Issues. Give it an expiry.
+- **On the host,** keep the token in a secret store, such as the macOS Keychain. Do not write it to a file. Start VS Code with the token in the environment variable `SHINYVOX_GH_TOKEN`. If VS Code is already running, quit it first, or it does not get the variable.
+- **In the devcontainer,** `devcontainer.json` passes the variable in as `GH_TOKEN`. `gh` reads it, and `post-create.sh` makes git use it.
+- **Remotes stay on SSH.** The host and the devcontainer share the repos, so do not change the remotes. In the devcontainer only, git rewrites `git@github.com:` to HTTPS, because the token does not work over SSH.
+- **Your own credentials can also get in.** VS Code shares the host's git credentials and SSH agent with the devcontainer. The token does not limit those.
+
+To check the token, run `gh auth status` in the devcontainer.
+
 ## Claude Code
 
 - **Shared settings** are in each repo's `.claude/settings.json` (committed). They apply wherever Claude Code runs, the host included: the `.env` deny, and in component repos, read access to the hub.
