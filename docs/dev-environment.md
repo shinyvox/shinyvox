@@ -56,12 +56,12 @@ A name in braces, such as `{branch}`, is a placeholder for your own value.
 
 ### GitHub access
 
-The devcontainer uses a GitHub token, not your SSH key. Without it, the devcontainer starts, but git and `gh` cannot push or open pull requests.
+The devcontainer uses a GitHub token. Without it, the devcontainer starts, but git and `gh` cannot push or open pull requests.
 
 - **The token** is a fine-grained token made by your own GitHub account, because you direct the work in the devcontainer. What it does on GitHub shows as you. [getting-started.md](getting-started.md#1-set-up-a-machine-once) has the permissions, and how to create it and log in.
 - **The login** is in the `gh-config` volume, so it survives rebuilds. You log in once, with `gh auth login`. `post-create.sh` makes git use the same login.
-- **Remotes stay on SSH.** The host and the devcontainer share the repos, so do not change the remotes. In the devcontainer only, git rewrites `git@github.com:` to HTTPS, because the token does not work over SSH.
-- **Your own credentials can also get in.** VS Code shares the host's git credentials and SSH agent with the devcontainer. The token does not limit those.
+- **Remotes use HTTPS,** on the host and in the devcontainer. They share the repos, so they share the remote addresses, and the token does not work over SSH.
+- **The host has its own login,** with more access than the token. Keep it out of the devcontainer: set `dev.containers.gitCredentialHelperConfigLocation` to `none` in VS Code. VS Code also forwards the host's SSH agent, so any key loaded there can be used in the devcontainer.
 
 To check the login, run `gh auth status` in the devcontainer.
 

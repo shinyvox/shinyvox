@@ -31,20 +31,25 @@ Install these on the host:
 - [VS Code](https://code.visualstudio.com/), with the [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) extension.
 - git 2.48 or later. To check, run `git --version`.
 - Python 3. To check, run `python3 --version`.
+- [GitHub CLI](https://cli.github.com/) (`gh`). To check, run `gh --version`.
 
 You also need:
 
 - A GitHub account that is a member of the `shinyvox` organisation.
-- An SSH key on your GitHub account, for git on the host. To check, run `ssh -T git@github.com`.
 - An account to log in to Claude Code.
 
 ## 1. Set up a machine (once)
 
-1. On the host, clone the hub into the org folder:
+1. On the host, log in to GitHub and clone the hub into the org folder:
 
-   ```sh
-   git clone git@github.com:shinyvox/shinyvox.git ~/Repos/shinyvox/shinyvox
-   ```
+   1. Run `gh auth login`. Choose **GitHub.com**, then **HTTPS**, then **Yes** to authenticate Git, then **Login with a web browser**.
+   2. Run:
+
+      ```sh
+      git clone https://github.com/shinyvox/shinyvox.git ~/Repos/shinyvox/shinyvox
+      ```
+
+   Use HTTPS addresses for every ShinyVox repo, not SSH. The host and the devcontainer share the repos, and the devcontainer has no SSH key.
 
 2. On the host, run the setup script:
 
@@ -76,9 +81,10 @@ You also need:
 4. On the host, open the org folder in the devcontainer:
 
    1. Open VS Code.
-   2. Open the command palette (**View → Command Palette…**).
-   3. Run **Dev Containers: Open Workspace in Container…**.
-   4. Pick `~/Repos/shinyvox/shinyvox.code-workspace`.
+   2. In your user settings, set `dev.containers.gitCredentialHelperConfigLocation` to `none`. If you do not, VS Code shares your host's GitHub login with the devcontainer, and that login has more access than the token.
+   3. Open the command palette (**View → Command Palette…**).
+   4. Run **Dev Containers: Open Workspace in Container…**.
+   5. Pick `~/Repos/shinyvox/shinyvox.code-workspace`.
 
    The first time, VS Code builds the devcontainer. Wait until it finishes.
 
