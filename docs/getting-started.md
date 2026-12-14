@@ -59,7 +59,7 @@ You also need:
    1. Go to **Settings → Developer settings → Personal access tokens → Fine-grained tokens**, and generate a new token.
    2. Set the resource owner to `shinyvox`, not your own account.
    3. Set an expiry.
-   4. Give it access to the ShinyVox repos.
+   4. Under repository access, choose **Only select repositories**. Pick the hub (`shinyvox`) and the component repos, such as `infra`. Do not pick `secrets`, and do not choose **All repositories**, because that includes `secrets`. Agents must have no access to it.
    5. Set these repository permissions, and no others:
 
       | Permission | Access | What it is for |
