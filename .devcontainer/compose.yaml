@@ -14,7 +14,7 @@ services:
       # The GitHub login (gh auth login), kept across rebuilds.
       - gh-config:/home/vscode/.config/gh
     env_file:
-      # Workspace-level dev settings (e.g. the commit author). Gitignored. Not the GitHub token: use gh auth login.
+      # Workspace-level dev settings (e.g. the commit author). Gitignored.
       - path: ../.env
         required: false
     ports:
