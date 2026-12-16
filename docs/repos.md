@@ -23,7 +23,8 @@ Each repo is cloned into the org folder, beside the hub, in a folder named after
 3. Give it a first commit on `main`. A worktree cannot be created from a repo with no commits.
 4. Copy `templates/repo/` into it, so it points back at the hub:
    - `CLAUDE.md` imports the hub's (`@../shinyvox/CLAUDE.md`), so every session in the repo gets the hub's rules.
-   - `.claude/settings.json` lets sessions read the hub (`additionalDirectories: ../shinyvox`) and denies `.env` files.
+   - `.claude/settings.json` lets sessions read the hub (`additionalDirectories: ../shinyvox`), denies `.env` files, and approves the shared MCP servers.
+   - `.mcp.json` lists the shared MCP servers. See [dev-environment.md](dev-environment.md#claude-code).
 
-   `../shinyvox` reaches the hub from the repo's main checkout and from every worktree, because they all sit in the org folder. `setup-org.sh` warns about any repo without these.
+   `../shinyvox` reaches the hub from the repo's main checkout and from every worktree, because they all sit in the org folder. `setup-org.sh` warns about any repo without the hub import or the hub read access. It does not check `.mcp.json`.
 5. Add a folder entry to `org/shinyvox.code-workspace`.
