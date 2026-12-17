@@ -68,6 +68,8 @@ To check the login, run `gh auth status` in the devcontainer.
 ## Claude Code
 
 - **Shared settings** are in each repo's `.claude/settings.json` (committed). They apply wherever Claude Code runs, the host included: the `.env` deny, and in component repos, read access to the hub.
+- **Shared MCP servers** are in each repo's `.mcp.json` (committed), and `.claude/settings.json` approves them by name (`enabledMcpjsonServers`). There is one:
+  - `aws-knowledge`: AWS's hosted [Knowledge MCP server](https://awslabs.github.io/mcp/servers/aws-knowledge-mcp-server). It gives AWS docs, API references, What's New posts and which services and features each region has. It needs no AWS account and no credentials, so it fits the rule of no infrastructure credentials in the devcontainer. AWS limits how often it can be called.
 - **Personal settings** go in `.claude/settings.local.json` (gitignored) or your own `~/.claude`.
 - **In the devcontainer,** Claude Code is the native build, installed by `post-create.sh` as `vscode`, so it can update itself. The devcontainer feature for Claude Code installs it with npm as root, so updates fail. For the same reason the node feature doesn't install pnpm (`pnpmVersion: none`): no repo uses it, and the feature's copy is root-owned. If a repo needs pnpm, install it as `vscode`.
 - **In the devcontainer,** Claude Code's config (login, sessions, memory) is in the `claude-config` volume, so it survives rebuilds. On first create, `.devcontainer/claude-settings.json` is copied in. It allows tools without asking, in the container only.

@@ -5,5 +5,8 @@
       "Read(**/.env)",
       "Edit(**/.env)"
     ]
-  }
+  },
+  "enabledMcpjsonServers": [
+    "aws-knowledge"
+  ]
 }
