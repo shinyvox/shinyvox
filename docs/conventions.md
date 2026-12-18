@@ -10,6 +10,18 @@ How repos, issues and docs are organised, for every ShinyVox repo.
 - All issues live on the hub (`shinyvox/shinyvox`), labelled by component (`mobile`, `extension`, `backend`). Reference them from other repos as `shinyvox/shinyvox#N`.
 - Repos sit side by side in the org folder (e.g. `~/Repos/shinyvox/`), with no submodules. `docs/repos.md` lists the repos and their folders. See `docs/dev-environment.md`.
 
+## Work in public
+
+Our repos are public on purpose, so that people can see how we work. When code needs a private value, such as an account ID or an email address:
+
+1. **Declare it in the code.** Give it a name and a description, so that a reader knows what is missing.
+2. **Get it with a script.** The script reads the value from the system that owns it, and writes it to a file.
+3. **Ignore the file in git.** Anyone with access can make it again, so nobody has to keep or share it.
+
+Put ordinary settings in the code. Do not use this pattern for secrets, such as passwords and API keys: see [credentials.md](credentials.md).
+
+Example: [private values in the infra repo](https://github.com/shinyvox/infra/blob/main/docs/private-values.md).
+
 ## How we document
 
 Docs are layered for progressive discovery. A reader can go from the hub down to the repo that has the detail, only going as deep as they need.
