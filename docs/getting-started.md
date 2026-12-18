@@ -97,23 +97,39 @@ You also need:
 
    The login stays when the devcontainer is rebuilt.
 
-6. In the devcontainer, log in to Claude Code:
+6. In the devcontainer, set the name and email that git puts on your commits. In the same terminal, run:
+
+   ```sh
+   git config --global user.name "$(gh api user --jq '.name // .login')"
+   git config --global user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
+   ```
+
+   - These commands use your GitHub login from step 5. The email is your GitHub no-reply address. GitHub links commits with this address to your account.
+   - Do not use your real email address. The hub is public, and every commit shows its email address.
+   - To check, run `git config --global user.email`. It must end in `@users.noreply.github.com`.
+   - If you do not set an identity, `git commit` fails with `Author identity unknown`.
+
+   The identity does not stay when the devcontainer is rebuilt. After a rebuild, do this step again.
+
+7. In the devcontainer, log in to Claude Code:
 
    1. In the same terminal, run `claude`.
    2. Follow the steps to log in. The login stays when the devcontainer is rebuilt.
    3. Claude Code asks if you trust the folder. Accept. If you do not, the hub's rules are not loaded.
    4. Type `/exit`.
 
-7. In the devcontainer, check the setup. In the same terminal, run:
+8. In the devcontainer, check the setup. In the same terminal, run:
 
    ```sh
    gh auth status
+   git config --global user.email
    /workspaces/shinyvox/scripts/doctor.sh
    ```
 
 The machine is ready when:
 
 - `gh auth status` shows that you are logged in,
+- `git config --global user.email` shows your no-reply address,
 - `doctor.sh` prints `All checks passed.` in the devcontainer, and
 - `claude` starts without asking you to log in.
 
